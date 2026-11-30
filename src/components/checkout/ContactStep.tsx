@@ -1,4 +1,5 @@
 import React from 'react';
+import { RegionSelector } from '../common/RegionSelector';
 
 interface ContactStepProps {
   setActiveStep: (step: 1 | 2 | 3) => void;
@@ -184,80 +185,15 @@ export const ContactStep: React.FC<ContactStepProps> = ({
 
         {/* Hierarchical Location Dropdowns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-space-sm">
-          <div className="space-y-space-xs">
-            <label
-              className="font-label-caps text-label-caps uppercase text-on-surface tracking-wider block"
-              htmlFor="select-provinsi"
-            >
-              Provinsi
-            </label>
-            <div className="relative bg-surface-subtle">
-              <select
-                id="select-provinsi"
-                value={provinsi}
-                onChange={(e) => setProvinsi(e.target.value)}
-                className="w-full bg-transparent p-space-sm font-body-md text-body-md text-on-surface outline-none appearance-none pr-8"
-              >
-                <option>DKI Jakarta</option>
-                <option>Jawa Barat</option>
-                <option>Banten</option>
-                <option>DI Yogyakarta</option>
-              </select>
-              <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-outline text-[18px]">
-                expand_more
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-space-xs">
-            <label
-              className="font-label-caps text-label-caps uppercase text-on-surface tracking-wider block"
-              htmlFor="select-kota"
-            >
-              Kota / Kab.
-            </label>
-            <div className="relative bg-surface-subtle">
-              <select
-                id="select-kota"
-                value={kota}
-                onChange={(e) => setKota(e.target.value)}
-                className="w-full bg-transparent p-space-sm font-body-md text-body-md text-on-surface outline-none appearance-none pr-8"
-              >
-                <option>Jakarta Selatan</option>
-                <option>Jakarta Pusat</option>
-                <option>Jakarta Barat</option>
-                <option>Tangerang Selatan</option>
-              </select>
-              <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-outline text-[18px]">
-                expand_more
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-space-xs">
-            <label
-              className="font-label-caps text-label-caps uppercase text-on-surface tracking-wider block"
-              htmlFor="select-kecamatan"
-            >
-              Kecamatan
-            </label>
-            <div className="relative bg-surface-subtle">
-              <select
-                id="select-kecamatan"
-                value={kecamatan}
-                onChange={(e) => setKecamatan(e.target.value)}
-                className="w-full bg-transparent p-space-sm font-body-md text-body-md text-on-surface outline-none appearance-none pr-8"
-              >
-                <option>Kebayoran Baru</option>
-                <option>Cilandak</option>
-                <option>Setiabudi</option>
-                <option>Mampang Prapatan</option>
-              </select>
-              <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-outline text-[18px]">
-                expand_more
-              </span>
-            </div>
-          </div>
+          <RegionSelector
+            provinsi={provinsi}
+            setProvinsi={setProvinsi}
+            kota={kota}
+            setKota={setKota}
+            kecamatan={kecamatan}
+            setKecamatan={setKecamatan}
+            idPrefix="select"
+          />
 
           <div className="space-y-space-xs">
             <label

@@ -5,6 +5,7 @@ import type { RajaOngkirRate, ShippingRatesResponse, ShippingStatusResponse } fr
 import { describeError } from '../../services/errors';
 import { useServices } from '../../services/ServicesContext';
 import type { CourierOption } from '../../services/types';
+import { RegionSelector } from '../common/RegionSelector';
 import { useAdminData } from './useAdminData';
 
 const inputClass =
@@ -167,6 +168,9 @@ export const AdminCouriers: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null);
 
   const [rajaStatus, setRajaStatus] = useState<ShippingStatusResponse | null>(null);
+  const [originProvinsi, setOriginProvinsi] = useState('DKI Jakarta');
+  const [originKota, setOriginKota] = useState('Kota Jakarta Selatan');
+  const [originKecamatan, setOriginKecamatan] = useState('Kebayoran Baru');
   const [testPostal, setTestPostal] = useState('40115');
   const [testWeight, setTestWeight] = useState('1000');
   const [testBusy, setTestBusy] = useState(false);
@@ -327,17 +331,38 @@ export const AdminCouriers: React.FC = () => {
         </div>
 
         {!rajaStatus?.configured ? (
-          <p className="font-body-sm text-body-sm text-on-surface-variant">
-            Saat ini checkout menggunakan tarif flat dari tabel kurir di bawah. Untuk mengaktifkan hitung ongkir real-time RajaOngkir, tambahkan{' '}
-            <code className="bg-surface-subtle px-1.5 py-0.5 border border-border-hairline font-mono text-[12px]">
-              RAJAONGKIR_API_KEY
-            </code>{' '}
-            dan{' '}
-            <code className="bg-surface-subtle px-1.5 py-0.5 border border-border-hairline font-mono text-[12px]">
-              RAJAONGKIR_ORIGIN_POSTAL_CODE
-            </code>{' '}
-            di file <code className="font-mono text-[12px]">.env</code> lalu restart server.
-          </p>
+          <div className="space-y-space-sm">
+            <p className="font-body-sm text-body-sm text-on-surface-variant">
+              Saat ini checkout menggunakan tarif flat dari tabel kurir di bawah. Untuk mengaktifkan hitung ongkir real-time RajaOngkir, tambahkan{' '}
+              <code className="bg-surface-subtle px-1.5 py-0.5 border border-border-hairline font-mono text-[12px]">
+                RAJAONGKIR_API_KEY
+              </code>{' '}
+              dan{' '}
+              <code className="bg-surface-subtle px-1.5 py-0.5 border border-border-hairline font-mono text-[12px]">
+                RAJAONGKIR_ORIGIN_POSTAL_CODE
+              </code>{' '}
+              di file <code className="font-mono text-[12px]">.env</code> lalu restart server.
+            </p>
+            <div className="pt-2 border-t border-border-hairline">
+              <p className="font-label-caps text-[10px] uppercase text-outline font-bold mb-2">
+                Referensi Wilayah Asal Gudang Toko (API Wilayah Indonesia)
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+                <RegionSelector
+                  provinsi={originProvinsi}
+                  setProvinsi={setOriginProvinsi}
+                  kota={originKota}
+                  setKota={setOriginKota}
+                  kecamatan={originKecamatan}
+                  setKecamatan={setOriginKecamatan}
+                  idPrefix="admin-origin"
+                  labelClassName="font-label-caps text-[10px] uppercase text-on-surface-variant block"
+                  selectWrapperClassName="relative bg-surface-subtle border border-border-hairline"
+                  selectClassName="w-full bg-transparent px-2.5 py-1.5 font-body-sm text-body-sm text-on-surface outline-none appearance-none pr-7"
+                />
+              </div>
+            </div>
+          </div>
         ) : (
           <div className="space-y-space-sm pt-1">
             <div className="flex flex-wrap items-end gap-2">

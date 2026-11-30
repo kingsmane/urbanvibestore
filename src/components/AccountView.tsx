@@ -72,6 +72,9 @@ export const AccountView: React.FC<AccountViewProps> = ({
   const [addrLabel, setAddrLabel] = useState('Rumah');
   const [addrName, setAddrName] = useState('');
   const [addrPhone, setAddrPhone] = useState('');
+  const [addrProvince, setAddrProvince] = useState('DKI Jakarta');
+  const [addrCity, setAddrCity] = useState('Kota Jakarta Selatan');
+  const [addrDistrict, setAddrDistrict] = useState('Kebayoran Baru');
   const [addrAddress, setAddrAddress] = useState('');
   const [addrPostal, setAddrPostal] = useState('');
   const [addrNote, setAddrNote] = useState('');
@@ -126,6 +129,9 @@ export const AccountView: React.FC<AccountViewProps> = ({
     setAddrLabel('Rumah');
     setAddrName(profile?.fullName ?? '');
     setAddrPhone(profile?.phone ?? '');
+    setAddrProvince('DKI Jakarta');
+    setAddrCity('Kota Jakarta Selatan');
+    setAddrDistrict('Kebayoran Baru');
     setAddrAddress('');
     setAddrPostal('');
     setAddrNote('');
@@ -138,6 +144,9 @@ export const AccountView: React.FC<AccountViewProps> = ({
     setAddrLabel(addr.label);
     setAddrName(addr.recipientName ?? '');
     setAddrPhone(addr.phone);
+    setAddrProvince(addr.province ?? 'DKI Jakarta');
+    setAddrCity(addr.city ?? 'Kota Jakarta Selatan');
+    setAddrDistrict(addr.district ?? 'Kebayoran Baru');
     setAddrAddress(addr.streetAddress ?? addr.fullAddress);
     setAddrPostal(addr.postalCode ?? '');
     setAddrNote(addr.courierNote.replace(/^Catatan kurir:\s*/i, ''));
@@ -168,9 +177,9 @@ export const AccountView: React.FC<AccountViewProps> = ({
         label: addrLabel,
         recipientName: addrName,
         phone: addrPhone,
-        province: editingAddress?.province,
-        city: editingAddress?.city,
-        district: editingAddress?.district,
+        province: addrProvince || undefined,
+        city: addrCity || undefined,
+        district: addrDistrict || undefined,
         postalCode: addrPostal,
         fullAddress: addrAddress,
         courierNote: addrNote,
@@ -246,7 +255,31 @@ export const AccountView: React.FC<AccountViewProps> = ({
 
       {/* Address Add/Edit Modal */}
       {addressModalOpen && (
-        <AddressModal setAddressModalOpen={setAddressModalOpen} editingAddress={editingAddress} addrLabel={addrLabel} setAddrLabel={setAddrLabel} addrName={addrName} setAddrName={setAddrName} addrPhone={addrPhone} setAddrPhone={setAddrPhone} addrAddress={addrAddress} setAddrAddress={setAddrAddress} addrPostal={addrPostal} setAddrPostal={setAddrPostal} addrNote={addrNote} setAddrNote={setAddrNote} addrError={addrError} addrSaving={addrSaving} handleSaveAddress={handleSaveAddress} />
+        <AddressModal
+          setAddressModalOpen={setAddressModalOpen}
+          editingAddress={editingAddress}
+          addrLabel={addrLabel}
+          setAddrLabel={setAddrLabel}
+          addrName={addrName}
+          setAddrName={setAddrName}
+          addrPhone={addrPhone}
+          setAddrPhone={setAddrPhone}
+          addrProvince={addrProvince}
+          setAddrProvince={setAddrProvince}
+          addrCity={addrCity}
+          setAddrCity={setAddrCity}
+          addrDistrict={addrDistrict}
+          setAddrDistrict={setAddrDistrict}
+          addrAddress={addrAddress}
+          setAddrAddress={setAddrAddress}
+          addrPostal={addrPostal}
+          setAddrPostal={setAddrPostal}
+          addrNote={addrNote}
+          setAddrNote={setAddrNote}
+          addrError={addrError}
+          addrSaving={addrSaving}
+          handleSaveAddress={handleSaveAddress}
+        />
       )}
     </div>
   );

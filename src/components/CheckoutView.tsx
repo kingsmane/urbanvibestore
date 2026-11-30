@@ -59,9 +59,9 @@ const toCheckoutCourier = (c: CourierOption): Courier => ({
       : formatEtaRange(new Date(), c.etaMinDays, c.etaMaxDays),
 });
 
-const PROVINCES = ['DKI Jakarta', 'Jawa Barat', 'Banten', 'DI Yogyakarta'];
-const CITIES = ['Jakarta Selatan', 'Jakarta Pusat', 'Jakarta Barat', 'Tangerang Selatan'];
-const DISTRICTS = ['Kebayoran Baru', 'Cilandak', 'Setiabudi', 'Mampang Prapatan'];
+const DEFAULT_PROVINCE = 'DKI Jakarta';
+const DEFAULT_CITY = 'Kota Jakarta Selatan';
+const DEFAULT_DISTRICT = 'Kebayoran Baru';
 
 const stripCountryCode = (phone: string) => phone.replace(/[\s]/g, '').replace(/^(\+62|62|0)/, '');
 
@@ -114,9 +114,9 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
   const [phone, setPhone] = useState(profile?.phone ? stripCountryCode(profile.phone) : '');
   const [fullName, setFullName] = useState(profile?.fullName ?? '');
   const [address, setAddress] = useState('');
-  const [provinsi, setProvinsi] = useState(PROVINCES[0]);
-  const [kota, setKota] = useState(CITIES[0]);
-  const [kecamatan, setKecamatan] = useState(DISTRICTS[0]);
+  const [provinsi, setProvinsi] = useState(DEFAULT_PROVINCE);
+  const [kota, setKota] = useState(DEFAULT_CITY);
+  const [kecamatan, setKecamatan] = useState(DEFAULT_DISTRICT);
   const [kodePos, setKodePos] = useState('');
   const [saveAddress, setSaveAddress] = useState(true);
 
@@ -129,9 +129,9 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({
     setPhone(stripCountryCode(defaultAddress.phone));
     setAddress(defaultAddress.streetAddress ?? '');
     setKodePos(defaultAddress.postalCode ?? '');
-    if (defaultAddress.province && PROVINCES.includes(defaultAddress.province)) setProvinsi(defaultAddress.province);
-    if (defaultAddress.city && CITIES.includes(defaultAddress.city)) setKota(defaultAddress.city);
-    if (defaultAddress.district && DISTRICTS.includes(defaultAddress.district)) setKecamatan(defaultAddress.district);
+    if (defaultAddress.province) setProvinsi(defaultAddress.province);
+    if (defaultAddress.city) setKota(defaultAddress.city);
+    if (defaultAddress.district) setKecamatan(defaultAddress.district);
   }, [defaultAddress, profile?.fullName]);
 
   // Courier & Payment

@@ -1,5 +1,6 @@
 import React from 'react';
 import { SavedAddress } from '../../data/storeData';
+import { RegionSelector } from '../common/RegionSelector';
 
 interface AddressModalProps {
   setAddressModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -10,6 +11,12 @@ interface AddressModalProps {
   setAddrName: React.Dispatch<React.SetStateAction<string>>;
   addrPhone: string;
   setAddrPhone: React.Dispatch<React.SetStateAction<string>>;
+  addrProvince: string;
+  setAddrProvince: React.Dispatch<React.SetStateAction<string>>;
+  addrCity: string;
+  setAddrCity: React.Dispatch<React.SetStateAction<string>>;
+  addrDistrict: string;
+  setAddrDistrict: React.Dispatch<React.SetStateAction<string>>;
   addrAddress: string;
   setAddrAddress: React.Dispatch<React.SetStateAction<string>>;
   addrPostal: string;
@@ -35,6 +42,12 @@ export const AddressModal: React.FC<AddressModalProps> = ({
   setAddrName,
   addrPhone,
   setAddrPhone,
+  addrProvince,
+  setAddrProvince,
+  addrCity,
+  setAddrCity,
+  addrDistrict,
+  setAddrDistrict,
   addrAddress,
   setAddrAddress,
   addrPostal,
@@ -114,6 +127,20 @@ export const AddressModal: React.FC<AddressModalProps> = ({
                   className={inputClass}
                 />
               </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+              <RegionSelector
+                provinsi={addrProvince}
+                setProvinsi={setAddrProvince}
+                kota={addrCity}
+                setKota={setAddrCity}
+                kecamatan={addrDistrict}
+                setKecamatan={setAddrDistrict}
+                idPrefix="addr"
+                labelClassName={labelClass}
+                selectWrapperClassName="relative bg-surface-subtle border border-border-hairline"
+                selectClassName="w-full bg-transparent p-2 font-body-sm text-body-sm text-on-surface outline-none appearance-none pr-7"
+              />
             </div>
             <div>
               <label htmlFor="addr-address" className={labelClass}>

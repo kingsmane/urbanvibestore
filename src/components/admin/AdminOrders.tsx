@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { formatRupiah, OrderStatus } from '../../data/storeData';
 import { ORDER_STATUS_LABEL } from '../../lib/orderStatus';
+import { FALLBACK_PROVINCES, fetchProvinces, type RegionItem } from '../../lib/regions';
 import { describeError } from '../../services/errors';
 import { useServices } from '../../services/ServicesContext';
 import type { AdminOrder } from '../../services/types';
@@ -161,14 +162,28 @@ export const AdminOrders: React.FC = () => {
   const { admin } = useServices();
   const { data, loading, error, reload } = useAdminData(() => admin.listOrders());
   const [filter, setFilter] = useState<'SEMUA' | OrderStatus>('SEMUA');
+  const [provinceFilter, setProvinceFilter] = useState('SEMUA');
+  const [provinces, setProvinces] = useState<RegionItem[]>(FALLBACK_PROVINCES);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    void fetchProvinces().then((list) => {
+      if (active && list.length > 0) setProvinces(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const orders = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const prov = provinceFilter === 'SEMUA' ? '' : provinceFilter.toLowerCase();
     return (data ?? []).filter((o) => {
       if (filter !== 'SEMUA' && o.status !== filter) return false;
+      if (prov && !o.shippingAddress.toLowerCase().includes(prov)) return false;
       if (!q) return true;
       return (
         o.orderNumber.toLowerCase().includes(q) ||
@@ -177,7 +192,7 @@ export const AdminOrders: React.FC = () => {
         (o.trackingNumber ?? '').toLowerCase().includes(q)
       );
     });
-  }, [data, filter, search]);
+  }, [data, filter, provinceFilter, search]);
 
   const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -228,6 +243,25 @@ export const AdminOrders: React.FC = () => {
               {STATUS_FILTERS.map((s) => (
                 <option key={s} value={s}>
                   {s === 'SEMUA' ? 'Semua status' : ORDER_STATUS_LABEL[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-space-xs font-label-caps text-label-caps uppercase text-on-surface-variant">
+            <span>Provinsi</span>
+            <select
+              value={provinceFilter}
+              onChange={(e) => {
+                setProvinceFilter(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter provinsi pesanan"
+              className="bg-surface-subtle border border-border-hairline px-3 py-2 font-body-sm text-body-sm normal-case outline-none focus:border-border-strong"
+            >
+              <option value="SEMUA">Semua provinsi</option>
+              {provinces.map((p) => (
+                <option key={p.code} value={p.name}>
+                  {p.name}
                 </option>
               ))}
             </select>

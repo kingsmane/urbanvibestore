@@ -5,6 +5,7 @@ import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
 import {createCsChatMiddleware} from './server/csChatMiddleware';
 import {createRajaOngkirMiddleware, type RajaOngkirEnvConfig} from './server/rajaOngkirMiddleware';
+import {createRegionsMiddleware} from './server/regionsMiddleware';
 
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -93,6 +94,19 @@ function rajaOngkirPlugin(getConfig: () => RajaOngkirEnvConfig): Plugin {
   };
 }
 
+function regionsPlugin(): Plugin {
+  const middleware = createRegionsMiddleware();
+  return {
+    name: 'urbanstore-regions-api',
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}
+
 export default defineConfig(({mode}) => {
   // Hanya dua nilai publik Supabase yang diteruskan ke bundle browser. Memakai
   // `define` (bukan envPrefix) agar variabel rahasia lain di .env tidak pernah
@@ -119,6 +133,7 @@ export default defineConfig(({mode}) => {
       localUploadPlugin(),
       csChatPlugin(() => csGeminiApiKey),
       rajaOngkirPlugin(() => rajaOngkirConfig),
+      regionsPlugin(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
