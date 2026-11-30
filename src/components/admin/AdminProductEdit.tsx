@@ -13,14 +13,19 @@ export const AdminProductEdit: React.FC = () => {
   );
 
   return (
-    <div className="space-y-space-md">
+    <div className="space-y-space-lg">
       <div className="flex flex-wrap items-center justify-between gap-space-sm">
-        <h1 className="font-headline-md text-headline-md uppercase tracking-tight text-primary">
-          Edit Produk
-        </h1>
+        <div>
+          <h1 className="font-headline-md text-headline-md uppercase tracking-tight text-primary">
+            Edit Produk
+          </h1>
+          <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Perbarui detail katalog, foto galeri, varian warna &amp; ukuran, serta spesifikasi produk.
+          </p>
+        </div>
         <Link
           to="/admin/produk"
-          className="font-label-caps text-label-caps uppercase text-outline hover:text-primary"
+          className="inline-flex items-center gap-1.5 px-3 py-2 border border-border-hairline bg-canvas-base hover:border-border-strong font-label-caps text-label-caps uppercase text-primary transition-colors"
         >
           ← Kembali ke Produk &amp; Stok
         </Link>

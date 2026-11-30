@@ -6,7 +6,10 @@ import type { AdminVoucher } from '../../services/types';
 import { formatDateTime, useAdminData } from './useAdminData';
 
 const inputClass =
-  'bg-surface-subtle border border-border-hairline p-2 font-body-sm text-body-sm outline-none focus:border-border-strong w-full';
+  'w-full bg-surface-subtle border border-border-hairline px-3 py-2 font-body-sm text-body-sm text-on-surface placeholder:text-outline outline-none focus:bg-canvas-base focus:border-border-strong transition-colors';
+
+const labelClass =
+  'flex flex-col gap-1.5 font-label-caps text-label-caps uppercase tracking-wider text-on-surface-variant';
 
 const VoucherRow: React.FC<{ voucher: AdminVoucher; onSaved: () => Promise<void> }> = ({
   voucher,
@@ -31,12 +34,14 @@ const VoucherRow: React.FC<{ voucher: AdminVoucher; onSaved: () => Promise<void>
   };
 
   return (
-    <tr className="border-b border-border-hairline last:border-0">
-      <td className="p-space-sm font-label-caps text-label-caps uppercase font-bold text-primary">
-        {voucher.code}
+    <tr className="border-b border-border-hairline last:border-0 hover:bg-surface-subtle/60 transition-colors">
+      <td className="p-space-sm">
+        <span className="inline-block px-2 py-0.5 bg-surface-muted border border-border-hairline font-mono text-body-sm font-bold text-primary">
+          {voucher.code}
+        </span>
       </td>
-      <td className="p-space-sm">{voucher.description || '—'}</td>
-      <td className="p-space-sm font-price-display font-semibold">
+      <td className="p-space-sm text-on-surface">{voucher.description || '—'}</td>
+      <td className="p-space-sm font-price-display font-bold text-primary">
         {formatRupiah(voucher.discountAmount)}
       </td>
       <td className="p-space-sm text-on-surface-variant">
@@ -47,7 +52,7 @@ const VoucherRow: React.FC<{ voucher: AdminVoucher; onSaved: () => Promise<void>
         {voucher.maxRedemptions ? ` • Maks ${voucher.maxRedemptions}` : ''}
       </td>
       <td className="p-space-sm">
-        <label className="inline-flex items-center gap-space-xs font-label-caps text-label-caps uppercase cursor-pointer">
+        <label className="inline-flex items-center gap-2 font-label-caps text-label-caps uppercase cursor-pointer">
           <input
             type="checkbox"
             checked={voucher.isActive}
@@ -56,7 +61,13 @@ const VoucherRow: React.FC<{ voucher: AdminVoucher; onSaved: () => Promise<void>
             aria-label={`Aktifkan voucher ${voucher.code}`}
             className="w-4 h-4 accent-primary"
           />
-          {voucher.isActive ? 'Aktif' : 'Nonaktif'}
+          <span
+            className={`px-2 py-0.5 text-[10px] font-bold ${
+              voucher.isActive ? 'bg-badge-promo text-text-on-accent' : 'bg-surface-muted text-outline'
+            }`}
+          >
+            {voucher.isActive ? 'Aktif' : 'Nonaktif'}
+          </span>
         </label>
         {error && (
           <p role="alert" className="text-error font-body-sm text-body-sm mt-1">
@@ -135,21 +146,32 @@ export const AdminVouchers: React.FC = () => {
         <h1 className="font-headline-md text-headline-md uppercase tracking-tight text-primary">
           Voucher &amp; Promo
         </h1>
-        <p className="font-body-sm text-body-sm text-on-surface-variant">
-          Buat kode promo baru atau aktif/nonaktifkan kupon yang tersedia di checkout.
+        <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+          Buat kode promo baru atau aktif/nonaktifkan kupon yang digunakan pelanggan saat checkout.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-canvas-base border border-border-hairline p-space-md space-y-space-md"
+        className="bg-canvas-base border border-border-hairline p-space-md md:p-space-lg space-y-space-md"
       >
-        <h2 className="font-label-caps text-label-caps uppercase text-primary font-bold">
-          Buat / Perbarui Voucher
-        </h2>
+        <div className="flex items-start justify-between gap-2 pb-space-sm border-b border-border-hairline">
+          <div>
+            <h2 className="font-headline-sm text-body-md uppercase tracking-tight text-primary font-bold">
+              Buat / Perbarui Voucher
+            </h2>
+            <p className="font-body-sm text-body-sm text-outline">
+              Masukkan kode yang sama untuk memperbarui nominal atau batas kuota voucher.
+            </p>
+          </div>
+          <span aria-hidden="true" className="material-symbols-outlined text-[20px] text-outline">
+            confirmation_number
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-md">
-          <label className="space-y-1 font-label-caps text-label-caps uppercase text-on-surface-variant">
-            Kode Voucher
+          <label className={labelClass}>
+            <span>Kode Voucher *</span>
             <input
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -158,8 +180,8 @@ export const AdminVouchers: React.FC = () => {
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 font-label-caps text-label-caps uppercase text-on-surface-variant">
-            Deskripsi
+          <label className={labelClass}>
+            <span>Deskripsi Promo</span>
             <input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -168,8 +190,8 @@ export const AdminVouchers: React.FC = () => {
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 font-label-caps text-label-caps uppercase text-on-surface-variant">
-            Nominal Diskon (Rp)
+          <label className={labelClass}>
+            <span>Nominal Diskon (Rp) *</span>
             <input
               type="number"
               min={1}
@@ -180,8 +202,8 @@ export const AdminVouchers: React.FC = () => {
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 font-label-caps text-label-caps uppercase text-on-surface-variant">
-            Min. Belanja (Rp)
+          <label className={labelClass}>
+            <span>Min. Belanja (Rp)</span>
             <input
               type="number"
               min={0}
@@ -191,8 +213,8 @@ export const AdminVouchers: React.FC = () => {
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 font-label-caps text-label-caps uppercase text-on-surface-variant">
-            Batas / Pengguna (opsional)
+          <label className={labelClass}>
+            <span>Batas / Pengguna (Opsional)</span>
             <input
               type="number"
               min={1}
@@ -203,8 +225,8 @@ export const AdminVouchers: React.FC = () => {
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 font-label-caps text-label-caps uppercase text-on-surface-variant">
-            Kuota Total (opsional)
+          <label className={labelClass}>
+            <span>Kuota Total (Opsional)</span>
             <input
               type="number"
               min={1}
@@ -217,19 +239,22 @@ export const AdminVouchers: React.FC = () => {
           </label>
         </div>
 
-        {formError && (
-          <p role="alert" className="text-error font-body-sm text-body-sm font-medium">
-            {formError}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy}
-          className="px-space-md py-2 bg-primary text-on-primary hover:bg-badge-promo hover:text-text-on-accent disabled:opacity-60 font-label-caps text-label-caps uppercase font-bold cursor-pointer transition-colors"
-        >
-          {busy ? 'Menyimpan…' : 'Simpan Voucher'}
-        </button>
+        <div className="pt-space-sm border-t border-border-hairline flex flex-wrap items-center justify-between gap-space-sm">
+          <div>
+            {formError && (
+              <p role="alert" className="text-error font-body-sm text-body-sm font-medium">
+                {formError}
+              </p>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="px-space-lg py-2.5 bg-primary text-on-primary hover:bg-badge-promo hover:text-text-on-accent disabled:opacity-60 font-label-caps text-label-caps uppercase font-bold cursor-pointer transition-colors"
+          >
+            {busy ? 'Menyimpan…' : 'Simpan Voucher'}
+          </button>
+        </div>
       </form>
 
       {loading && <p role="status" className="text-outline">Memuat voucher…</p>}
@@ -237,9 +262,9 @@ export const AdminVouchers: React.FC = () => {
 
       {!loading && !error && (
         <div className="bg-canvas-base border border-border-hairline overflow-x-auto">
-          <table className="w-full font-body-md text-body-md">
+          <table className="w-full font-body-sm text-body-sm">
             <thead>
-              <tr className="text-left font-label-caps text-label-caps uppercase text-outline border-b border-border-hairline">
+              <tr className="text-left font-label-caps text-label-caps uppercase text-outline bg-surface-subtle border-b border-border-hairline">
                 <th className="p-space-sm">Kode</th>
                 <th className="p-space-sm">Deskripsi</th>
                 <th className="p-space-sm">Diskon</th>

@@ -494,6 +494,7 @@ export function createMemoryServices(options: MemoryOptions = {}) {
           category: base.category,
           subCategory: base.subCategory,
           tagLabel: base.tagLabel,
+          badges: base.badges,
           price: state.prices.get(base.id) ?? base.price,
           originalPrice: state.originalPrices.has(base.id)
             ? state.originalPrices.get(base.id)!
@@ -543,7 +544,9 @@ export function createMemoryServices(options: MemoryOptions = {}) {
           sizes,
           defaultSize: input.defaultSize?.trim() || sizes[0]?.code || 'M',
           isSoldOut: sizes.every((s) => s.stock === 0),
-          badges: [],
+          badges: (input.badges ?? [])
+            .filter((b) => b.text.trim().length > 0)
+            .map((b) => ({ text: b.text.trim(), variant: b.variant })),
           specs: {
             density: input.specs?.density?.trim() || '-',
             silhouette: input.specs?.silhouette?.trim() || '-',
@@ -594,6 +597,12 @@ export function createMemoryServices(options: MemoryOptions = {}) {
           sizes,
           defaultSize: input.defaultSize?.trim() || sizes[0]?.code || existing.defaultSize,
           isSoldOut: sizes.every((s) => s.stock === 0),
+          badges:
+            input.badges !== undefined
+              ? input.badges
+                  .filter((b) => b.text.trim().length > 0)
+                  .map((b) => ({ text: b.text.trim(), variant: b.variant }))
+              : existing.badges,
           specs: {
             density: input.specs?.density?.trim() || '-',
             silhouette: input.specs?.silhouette?.trim() || '-',

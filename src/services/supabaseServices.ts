@@ -327,7 +327,7 @@ function createAdminService(sb: SupabaseClient): AdminService {
       const { data, error } = await sb
         .from('products')
         .select(
-          'id, slug, sku, name, short_name, category, sub_category, tag_label, price, original_price, image_url, default_size, specs, is_active, product_images(url, sort_order), product_colors(name, hex, sort_order), product_variants(size, stock, sort_order)'
+          'id, slug, sku, name, short_name, category, sub_category, tag_label, badges, price, original_price, image_url, default_size, specs, is_active, product_images(url, sort_order), product_colors(name, hex, sort_order), product_variants(size, stock, sort_order)'
         )
         .eq('id', productId)
         .maybeSingle();
@@ -342,6 +342,7 @@ function createAdminService(sb: SupabaseClient): AdminService {
         category: 'Pria' | 'Wanita' | 'Aksesoris';
         sub_category: string;
         tag_label: string;
+        badges: { text: string; variant: 'white' | 'promo' | 'dark' | 'soldout' }[] | null;
         price: number;
         original_price: number | null;
         image_url: string;
@@ -366,6 +367,7 @@ function createAdminService(sb: SupabaseClient): AdminService {
         category: row.category,
         subCategory: row.sub_category,
         tagLabel: row.tag_label,
+        badges: Array.isArray(row.badges) ? row.badges : [],
         price: row.price,
         originalPrice: row.original_price,
         imageUrl: row.image_url,
@@ -422,6 +424,10 @@ function createAdminService(sb: SupabaseClient): AdminService {
             category: input.category,
             sub_category: input.subCategory?.trim() ?? '',
             tag_label: input.tagLabel?.trim() ?? '',
+            badges: (input.badges ?? []).filter((b) => b.text.trim().length > 0).map((b) => ({
+              text: b.text.trim(),
+              variant: b.variant,
+            })),
             price: input.price,
             original_price: input.originalPrice ?? null,
             image_url: cleanImage,
@@ -493,6 +499,10 @@ function createAdminService(sb: SupabaseClient): AdminService {
           category: input.category,
           sub_category: input.subCategory?.trim() ?? '',
           tag_label: input.tagLabel?.trim() ?? '',
+          badges: (input.badges ?? []).filter((b) => b.text.trim().length > 0).map((b) => ({
+            text: b.text.trim(),
+            variant: b.variant,
+          })),
           price: input.price,
           original_price: input.originalPrice ?? null,
           image_url: cleanImage,

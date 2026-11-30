@@ -152,6 +152,11 @@ export interface AdminProductPatch {
   isActive?: boolean;
 }
 
+export interface AdminProductBadge {
+  text: string;
+  variant: 'white' | 'promo' | 'dark' | 'soldout';
+}
+
 export interface AdminProductInput {
   name: string;
   shortName?: string;
@@ -159,6 +164,7 @@ export interface AdminProductInput {
   category: 'Pria' | 'Wanita' | 'Aksesoris';
   subCategory?: string;
   tagLabel?: string;
+  badges?: AdminProductBadge[];
   price: number;
   originalPrice?: number | null;
   imageUrl?: string;
