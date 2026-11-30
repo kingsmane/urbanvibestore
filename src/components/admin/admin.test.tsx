@@ -30,6 +30,25 @@ describe('panel admin: ringkasan', () => {
     expect(await screen.findByText(/1 pesanan menunggu pembayaran/)).toBeInTheDocument();
   });
 
+  it('memfilter analisa dan detail transaksi berdasarkan periode serta status, dan berpindah tab stok menipis', async () => {
+    const user = userEvent.setup();
+    adminApp('/admin', orders('PENDING_PAYMENT', 'PAID'));
+
+    expect(await screen.findByText('Summary Analisa')).toBeInTheDocument();
+    expect(screen.getByText('Menampilkan 2 transaksi')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Filter status analisa'), 'PAID');
+    expect(screen.getByText('Menampilkan 1 transaksi')).toBeInTheDocument();
+    expect(screen.getByText('Detail Transaksi (1)')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Filter periode analisa'), 'CUSTOM');
+    expect(screen.getByLabelText('Dari tanggal')).toBeInTheDocument();
+    expect(screen.getByLabelText('Sampai tanggal')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Detail Stok Menipis/ }));
+    expect(screen.getAllByText('URBN-TSH-001').length).toBeGreaterThan(0);
+  });
+
   it('navigasi antar menu admin', async () => {
     const user = userEvent.setup();
     adminApp('/admin');
