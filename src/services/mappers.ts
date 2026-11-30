@@ -13,7 +13,7 @@ import type {
   SizeVariant,
 } from '../data/storeData';
 import { formatDateTimeId } from '../data/storeData';
-import type { AdminOrder, AdminProduct, AdminVoucher, PaymentMethodId, Profile } from './types';
+import type { AdminOrder, AdminProduct, AdminVoucher, CourierOption, PaymentMethodId, Profile } from './types';
 
 /* ------------------------------ Produk ------------------------------ */
 
@@ -333,4 +333,30 @@ export const mapAdminVoucher = (row: DbVoucherRow): AdminVoucher => ({
   perUserLimit: row.per_user_limit,
   isActive: row.is_active,
   createdAt: row.created_at,
+});
+
+/* ------------------------------ Kurir ------------------------------ */
+
+export interface DbCourierRow {
+  id: string;
+  name: string;
+  tier: string;
+  base_cost: number;
+  eta_min_days: number;
+  eta_max_days: number;
+  free_shipping_eligible: boolean;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export const mapCourier = (row: DbCourierRow): CourierOption => ({
+  id: row.id,
+  name: row.name,
+  tier: row.tier,
+  baseCost: row.base_cost,
+  etaMinDays: row.eta_min_days,
+  etaMaxDays: row.eta_max_days,
+  freeShippingEligible: row.free_shipping_eligible,
+  isActive: row.is_active,
+  sortOrder: row.sort_order,
 });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { FitProfile, INITIAL_FIT_PROFILE, Order, Product, SavedAddress } from '../data/storeData';
 import { describeError } from '../services/errors';
 import { useServices } from '../services/ServicesContext';
-import type { AddressInput } from '../services/types';
+import type { AddressInput, CourierOption } from '../services/types';
 
 /**
  * Seluruh data belanja (katalog publik, serta pesanan, alamat, dan fit profile
@@ -13,6 +13,7 @@ export function useShopData(options: { isAuthenticated?: boolean } = {}) {
   const { shop } = useServices();
 
   const [products, setProducts] = useState<Product[]>([]);
+  const [couriers, setCouriers] = useState<CourierOption[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
@@ -67,8 +68,18 @@ export function useShopData(options: { isAuthenticated?: boolean } = {}) {
     }
   }, [shop]);
 
+  const loadCouriers = useCallback(async () => {
+    try {
+      const list = await shop.listCouriers();
+      if (alive.current) setCouriers(list);
+    } catch {
+      /* gunakan fallback default di CheckoutView bila gagal */
+    }
+  }, [shop]);
+
   useEffect(() => {
     void loadProducts();
+    void loadCouriers();
     if (!isAuthenticated) {
       setOrders([]);
       setOrdersLoaded(false);
@@ -83,7 +94,7 @@ export function useShopData(options: { isAuthenticated?: boolean } = {}) {
       .getFitProfile()
       .then((p) => alive.current && setFitProfileState(p))
       .catch(() => undefined);
-  }, [shop, isAuthenticated, loadProducts, loadOrders, loadAddresses]);
+  }, [shop, isAuthenticated, loadProducts, loadCouriers, loadOrders, loadAddresses]);
 
   const saveAddress = useCallback(
     async (input: AddressInput) => {
@@ -113,9 +124,11 @@ export function useShopData(options: { isAuthenticated?: boolean } = {}) {
 
   return {
     products,
+    couriers,
     catalogLoading,
     catalogError,
     reloadProducts: loadProducts,
+    reloadCouriers: loadCouriers,
     orders,
     ordersLoaded,
     reloadOrders: loadOrders,

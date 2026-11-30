@@ -24,6 +24,7 @@ import type {
   AdminProductDetail,
   AdminVoucher,
   AuthUser,
+  CourierOption,
   Profile,
   Role,
   Services,
@@ -52,11 +53,41 @@ export interface MemoryOptions {
   failPlaceOrderWith?: AppError;
 }
 
-const COURIERS: Record<string, { name: string; cost: number }> = {
-  jnt: { name: 'J&T Express Regular', cost: 12000 },
-  sicepat: { name: 'SiCepat BEST', cost: 18000 },
-  instant: { name: 'Instant GoSend / Grab', cost: 35000 },
-};
+const DEFAULT_COURIERS: CourierOption[] = [
+  {
+    id: 'jnt',
+    name: 'J&T Express Regular',
+    tier: 'Standard',
+    baseCost: 12000,
+    etaMinDays: 2,
+    etaMaxDays: 4,
+    freeShippingEligible: true,
+    isActive: true,
+    sortOrder: 1,
+  },
+  {
+    id: 'sicepat',
+    name: 'SiCepat BEST',
+    tier: 'Next Day',
+    baseCost: 18000,
+    etaMinDays: 1,
+    etaMaxDays: 1,
+    freeShippingEligible: false,
+    isActive: true,
+    sortOrder: 2,
+  },
+  {
+    id: 'instant',
+    name: 'Instant GoSend / Grab',
+    tier: 'Kilat',
+    baseCost: 35000,
+    etaMinDays: 0,
+    etaMaxDays: 0,
+    freeShippingEligible: false,
+    isActive: true,
+    sortOrder: 3,
+  },
+];
 
 const VOUCHERS: Record<string, { amount: number; perUserLimit: number | null }> = {
   URBANFIRST: { amount: 50000, perUserLimit: 1 },
@@ -97,6 +128,7 @@ export function createMemoryServices(options: MemoryOptions = {}) {
     productOverrides: new Map<string, Product>(),
     uploadedImages: [] as string[],
     vouchers: new Map<string, AdminVoucher>(),
+    couriers: new Map<string, CourierOption>(DEFAULT_COURIERS.map((c) => [c.id, { ...c }])),
     orders: [] as StoredOrder[],
     addresses: (options.addresses ?? []).map((a) => ({ ...a })),
     fitProfile: options.fitProfile === undefined ? null : options.fitProfile,
@@ -229,6 +261,11 @@ export function createMemoryServices(options: MemoryOptions = {}) {
       async listProducts() {
         return productsNow();
       },
+      async listCouriers() {
+        return [...state.couriers.values()]
+          .filter((c) => c.isActive)
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+      },
       async listMyOrders() {
         const u = requireUser();
         return state.orders.filter((o) => o.userId === u.id).map(publicOrder);
@@ -249,8 +286,8 @@ export function createMemoryServices(options: MemoryOptions = {}) {
 
         if (input.items.length === 0) throw new AppError('invalid_items', ['empty_or_too_many']);
         if (!/^\d{5}$/.test(input.address.postalCode)) throw new AppError('invalid_address', ['postal_code']);
-        const courier = COURIERS[input.courierId];
-        if (!courier) throw new AppError('invalid_courier', [input.courierId]);
+        const courier = state.couriers.get(input.courierId);
+        if (!courier || !courier.isActive) throw new AppError('invalid_courier', [input.courierId]);
 
         // validasi stok (per ukuran, gabungkan semua warna)
         const needed = new Map<string, number>();
@@ -286,7 +323,11 @@ export function createMemoryServices(options: MemoryOptions = {}) {
           discount = Math.min(v.amount, subtotal);
         }
 
-        const shippingFee = calculateShippingFee(subtotal, { id: input.courierId, cost: courier.cost });
+        const shippingFee = calculateShippingFee(subtotal, {
+          id: input.courierId,
+          cost: courier.baseCost,
+          freeShippingEligible: courier.freeShippingEligible,
+        });
         const total = subtotal + shippingFee + SERVICE_FEE - discount;
         for (const [key, qty] of needed) state.stock.set(key, (state.stock.get(key) ?? 0) - qty);
 
@@ -677,6 +718,32 @@ export function createMemoryServices(options: MemoryOptions = {}) {
         const u = users.find((x) => x.id === userId);
         if (!u) throw new AppError('user_not_found');
         u.role = role;
+      },
+
+      async listCouriers() {
+        requireAdmin();
+        return [...state.couriers.values()].sort((a, b) => a.sortOrder - b.sortOrder);
+      },
+      async saveCourier(input) {
+        requireAdmin();
+        const id = input.id.trim().toLowerCase();
+        if (!/^[a-z0-9_-]+$/.test(id)) throw new AppError('invalid_courier', [id]);
+        state.couriers.set(id, {
+          id,
+          name: input.name.trim(),
+          tier: input.tier.trim(),
+          baseCost: input.baseCost,
+          etaMinDays: input.etaMinDays,
+          etaMaxDays: input.etaMaxDays,
+          freeShippingEligible: input.freeShippingEligible,
+          isActive: input.isActive ?? true,
+          sortOrder: input.sortOrder ?? state.couriers.size + 1,
+        });
+      },
+      async toggleCourier(id, isActive) {
+        requireAdmin();
+        const existing = state.couriers.get(id);
+        if (existing) existing.isActive = isActive;
       },
     },
   };

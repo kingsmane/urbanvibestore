@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 're
 import { CartItem, Order, OrderItemSnapshot, Product } from './data/storeData';
 import { Layout, PageRoute } from './components/Layout';
 import { NotFoundView } from './components/NotFoundView';
+import { CustomerServiceWidget } from './components/chat/CustomerServiceWidget';
 import type { PlaceOrderOptions } from './components/CheckoutView';
 import { useAuth } from './auth/AuthContext';
 import { RequireAuth } from './auth/guards';
@@ -331,6 +332,7 @@ export default function ShopApp() {
                 <CheckoutView
                   cart={cart}
                   profile={profile}
+                  couriers={data.couriers}
                   defaultAddress={data.addresses.find((a) => a.isPrimary) ?? data.addresses[0]}
                   onUpdateQty={updateQty}
                   onRemoveItem={removeItem}
@@ -396,6 +398,11 @@ export default function ShopApp() {
           <Route path="*" element={<NotFoundView onNavigateHome={() => goHome('Semua', 'top')} />} />
         </Routes>
       </Suspense>
+      <CustomerServiceWidget
+        products={data.products}
+        userId={user?.id}
+        userName={profile?.fullName}
+      />
     </Layout>
   );
 }

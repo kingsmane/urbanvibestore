@@ -8,10 +8,15 @@ export const FREE_SHIPPING_COURIER_ID = 'jnt';
 interface CourierLike {
   id: string;
   cost: number;
+  freeShippingEligible?: boolean;
 }
 
 export function qualifiesForFreeShipping(subtotal: number, courier: CourierLike): boolean {
-  return courier.id === FREE_SHIPPING_COURIER_ID && subtotal >= FREE_SHIPPING_MIN_SUBTOTAL;
+  const eligible =
+    courier.freeShippingEligible !== undefined
+      ? courier.freeShippingEligible
+      : courier.id === FREE_SHIPPING_COURIER_ID;
+  return eligible && subtotal >= FREE_SHIPPING_MIN_SUBTOTAL;
 }
 
 export function calculateShippingFee(subtotal: number, courier: CourierLike): number {

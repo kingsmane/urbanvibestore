@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
+import {createCsChatMiddleware} from './server/csChatMiddleware';
+import {createRajaOngkirMiddleware, type RajaOngkirEnvConfig} from './server/rajaOngkirMiddleware';
 
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -65,6 +67,32 @@ function localUploadPlugin(): Plugin {
   };
 }
 
+function csChatPlugin(getApiKey: () => string): Plugin {
+  const middleware = createCsChatMiddleware(getApiKey);
+  return {
+    name: 'urbanstore-cs-chat-api',
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}
+
+function rajaOngkirPlugin(getConfig: () => RajaOngkirEnvConfig): Plugin {
+  const middleware = createRajaOngkirMiddleware(getConfig);
+  return {
+    name: 'urbanstore-rajaongkir-api',
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}
+
 export default defineConfig(({mode}) => {
   // Hanya dua nilai publik Supabase yang diteruskan ke bundle browser. Memakai
   // `define` (bukan envPrefix) agar variabel rahasia lain di .env tidak pernah
@@ -72,6 +100,14 @@ export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '');
   const supabaseUrl = env.VITE_SUPABASE_URL || env.SUPABASE_PROJECT_URL || '';
   const supabaseKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_PUBLISHABLE_KEY || '';
+  const csGeminiApiKey = env.CS_GEMINI_API_KEY || process.env.CS_GEMINI_API_KEY || '';
+  const rajaOngkirConfig: RajaOngkirEnvConfig = {
+    apiKey: env.RAJAONGKIR_API_KEY || process.env.RAJAONGKIR_API_KEY || '',
+    originPostalCode: env.RAJAONGKIR_ORIGIN_POSTAL_CODE || process.env.RAJAONGKIR_ORIGIN_POSTAL_CODE || '12160',
+    originId: env.RAJAONGKIR_ORIGIN_ID || process.env.RAJAONGKIR_ORIGIN_ID || '',
+    baseUrl: env.RAJAONGKIR_BASE_URL || process.env.RAJAONGKIR_BASE_URL || '',
+    couriers: env.RAJAONGKIR_COURIERS || process.env.RAJAONGKIR_COURIERS || 'jne:jnt:sicepat:anteraja',
+  };
   return {
     define: {
       __SUPABASE_URL__: JSON.stringify(supabaseUrl),
@@ -81,6 +117,8 @@ export default defineConfig(({mode}) => {
       react(),
       tailwindcss(),
       localUploadPlugin(),
+      csChatPlugin(() => csGeminiApiKey),
+      rajaOngkirPlugin(() => rajaOngkirConfig),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

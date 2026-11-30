@@ -78,6 +78,30 @@ export interface VoucherResult {
   reason: string | null;
 }
 
+export interface CourierOption {
+  id: string;
+  name: string;
+  tier: string;
+  baseCost: number;
+  etaMinDays: number;
+  etaMaxDays: number;
+  freeShippingEligible: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface AdminCourierInput {
+  id: string;
+  name: string;
+  tier: string;
+  baseCost: number;
+  etaMinDays: number;
+  etaMaxDays: number;
+  freeShippingEligible: boolean;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
 export interface AddressInput {
   id?: string;
   label: string;
@@ -94,6 +118,7 @@ export interface AddressInput {
 
 export interface ShopService {
   listProducts(): Promise<Product[]>;
+  listCouriers(): Promise<CourierOption[]>;
   listMyOrders(): Promise<Order[]>;
   getOrder(id: string): Promise<Order | null>;
   placeOrder(input: PlaceOrderInput): Promise<PlacedOrder>;
@@ -233,6 +258,10 @@ export interface AdminService {
 
   listUsers(): Promise<Profile[]>;
   setUserRole(userId: string, role: Role): Promise<void>;
+
+  listCouriers(): Promise<CourierOption[]>;
+  saveCourier(input: AdminCourierInput): Promise<void>;
+  toggleCourier(id: string, isActive: boolean): Promise<void>;
 }
 
 export interface Services {

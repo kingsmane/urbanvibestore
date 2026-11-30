@@ -37,6 +37,8 @@ describe('panel admin: ringkasan', () => {
     expect(await screen.findByRole('heading', { name: 'Pesanan' })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Produk & Stok' }));
     expect(await screen.findByRole('heading', { name: 'Produk & Stok' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Pengiriman' }));
+    expect(await screen.findByRole('heading', { name: 'Jasa Pengiriman' })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Voucher' }));
     expect(await screen.findByRole('heading', { name: /Voucher & Promo/ })).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Pengguna' }));
@@ -219,5 +221,30 @@ describe('panel admin: pengguna', () => {
 
     await user.selectOptions(customerRole, 'admin');
     await waitFor(() => expect(users.find((u) => u.id === CUSTOMER.id)?.role).toBe('admin'));
+  });
+});
+
+describe('panel admin: pengiriman', () => {
+  it('admin dapat menambah kurir baru, mengubah tarif, dan menonaktifkannya', async () => {
+    const user = userEvent.setup();
+    const { state } = adminApp('/admin/pengiriman');
+
+    await user.type(await screen.findByLabelText('Kode Kurir'), 'jne_reg');
+    await user.type(screen.getByLabelText('Nama Kurir'), 'JNE Express Regular');
+    await user.type(screen.getByLabelText('Tarif Ongkir'), '15000');
+    await user.click(screen.getByRole('button', { name: 'Simpan Jasa Pengiriman' }));
+
+    await waitFor(() => expect(state.couriers.get('jne_reg')?.baseCost).toBe(15000));
+
+    const costInput = await screen.findByLabelText('Tarif JNE Express Regular');
+    await user.clear(costInput);
+    await user.type(costInput, '17500');
+    await user.click(screen.getByRole('button', { name: 'Simpan tarif JNE Express Regular' }));
+    await waitFor(() => expect(state.couriers.get('jne_reg')?.baseCost).toBe(17500));
+
+    const toggle = screen.getByLabelText('Aktifkan kurir JNE Express Regular');
+    expect(toggle).toBeChecked();
+    await user.click(toggle);
+    await waitFor(() => expect(state.couriers.get('jne_reg')?.isActive).toBe(false));
   });
 });

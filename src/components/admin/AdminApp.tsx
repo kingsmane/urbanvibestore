@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import { AdminCouriers } from './AdminCouriers';
 import { AdminDashboard } from './AdminDashboard';
 import { AdminOrders } from './AdminOrders';
 import { AdminProductEdit } from './AdminProductEdit';
@@ -12,6 +13,7 @@ const NAV = [
   { to: '/admin', label: 'Ringkasan', icon: 'dashboard', end: true, desc: 'Statistik & prioritas' },
   { to: '/admin/pesanan', label: 'Pesanan', icon: 'receipt_long', end: false, desc: 'Pembayaran & resi' },
   { to: '/admin/produk', label: 'Produk & Stok', icon: 'inventory_2', end: false, desc: 'Katalog & varian' },
+  { to: '/admin/pengiriman', label: 'Pengiriman', icon: 'local_shipping', end: false, desc: 'Kurir & tarif ongkir' },
   { to: '/admin/voucher', label: 'Voucher', icon: 'confirmation_number', end: false, desc: 'Kode promo checkout' },
   { to: '/admin/pengguna', label: 'Pengguna', icon: 'group', end: false, desc: 'Akun & hak akses' },
 ];
@@ -224,6 +226,7 @@ export default function AdminApp() {
             <Route path="pesanan" element={<AdminOrders />} />
             <Route path="produk" element={<AdminProducts />} />
             <Route path="produk/:productId" element={<AdminProductEdit />} />
+            <Route path="pengiriman" element={<AdminCouriers />} />
             <Route path="voucher" element={<AdminVouchers />} />
             <Route path="pengguna" element={<AdminUsers />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />

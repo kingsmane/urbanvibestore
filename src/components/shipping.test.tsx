@@ -60,4 +60,33 @@ describe('gratis ongkir di checkout', () => {
     expect(screen.queryByText(/lagi untuk gratis ongkir/)).toBeNull();
     expect((await screen.findAllByText('Gratis')).length).toBeGreaterThan(0);
   });
+
+  it('menampilkan kurir baru yang ditambahkan ke layanan dan menghitung ongkir sesuai tarifnya', async () => {
+    seedCart(1);
+    const user = userEvent.setup();
+    const app = renderApp({ path: '/checkout' });
+    app.state.couriers.set('anteraja', {
+      id: 'anteraja',
+      name: 'AnterAja Same Day',
+      tier: 'Same Day',
+      baseCost: 22000,
+      etaMinDays: 0,
+      etaMaxDays: 0,
+      freeShippingEligible: false,
+      isActive: true,
+      sortOrder: 4,
+    });
+
+    await screen.findByText('02. Opsi Ekspedisi');
+    const courierRadio = await screen.findByText('AnterAja Same Day');
+    expect(screen.getByText('Rp 22.000')).toBeInTheDocument();
+    await user.click(courierRadio);
+
+    await user.type(screen.getByPlaceholderText(/Nama jalan, nomor rumah/), 'Jl. Mawar No. 5 RT 2');
+    await user.type(screen.getByPlaceholderText('12160'), '12345');
+    await user.click(await screen.findByRole('button', { name: /Lanjut ke Pembayaran \(/ }));
+    await waitFor(() => expect(app.state.orders).toHaveLength(1));
+    expect(app.state.orders[0].courierName).toBe('AnterAja Same Day');
+    expect(app.state.orders[0].shippingFee).toBe(22000);
+  }, 30000);
 });

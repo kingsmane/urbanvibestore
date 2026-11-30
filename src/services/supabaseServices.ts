@@ -4,6 +4,7 @@ import { AppError, toAppError } from './errors';
 import {
   DbAddressRow,
   DbAdminProductRow,
+  DbCourierRow,
   DbFitProfileRow,
   DbOrderRow,
   DbProductRow,
@@ -15,6 +16,7 @@ import {
   mapAdminOrder,
   mapAdminProduct,
   mapAdminVoucher,
+  mapCourier,
   mapFitProfile,
   mapOrder,
   mapProduct,
@@ -112,6 +114,17 @@ function createShopService(sb: SupabaseClient): ShopService {
           .order('sort_order', { ascending: true })
       );
       return (rows as DbProductRow[]).map(mapProduct);
+    },
+
+    async listCouriers() {
+      const rows = unwrap(
+        await sb
+          .from('couriers')
+          .select('*')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+      );
+      return (rows as DbCourierRow[]).map(mapCourier);
     },
 
     async listMyOrders(): Promise<Order[]> {
@@ -650,6 +663,37 @@ function createAdminService(sb: SupabaseClient): AdminService {
     },
 
     setUserRole: (userId, role) => rpc('admin_set_user_role', { p_user_id: userId, p_role: role }),
+
+    async listCouriers() {
+      const rows = unwrap(
+        await sb.from('couriers').select('*').order('sort_order', { ascending: true })
+      );
+      return (rows as DbCourierRow[]).map(mapCourier);
+    },
+
+    async saveCourier(input) {
+      const cleanId = input.id.trim().toLowerCase();
+      const { error } = await sb.from('couriers').upsert(
+        {
+          id: cleanId,
+          name: input.name.trim(),
+          tier: input.tier.trim(),
+          base_cost: input.baseCost,
+          eta_min_days: input.etaMinDays,
+          eta_max_days: input.etaMaxDays,
+          free_shipping_eligible: input.freeShippingEligible,
+          is_active: input.isActive ?? true,
+          sort_order: input.sortOrder ?? 10,
+        },
+        { onConflict: 'id' }
+      );
+      if (error) throw toAppError(error);
+    },
+
+    async toggleCourier(id, isActive) {
+      const { error } = await sb.from('couriers').update({ is_active: isActive }).eq('id', id);
+      if (error) throw toAppError(error);
+    },
   };
 }
 
